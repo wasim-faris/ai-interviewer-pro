@@ -486,8 +486,191 @@ const QueryLoop = () => (
   </div>
 );
 
+// --- DOMAIN CARD COMPONENT ---
+const DomainCard = ({ domain, isExpanded, isDimmed, onToggle }) => {
+  const [difficulty, setDifficulty] = useState('Intermediate');
+  const [duration, setDuration] = useState('10 min');
+  const [isLoading, setIsLoading] = useState(false);
+
+  const difficulties = ['Beginner', 'Intermediate', 'Expert'];
+  const durations = ['5 min', '10 min', '15 min'];
+
+  const handleStartInterview = async () => {
+    setIsLoading(true);
+    
+    // Map '10 min' -> 10 (Integer)
+    const durationMinutes = parseInt(duration.split(' ')[0]);
+    
+    const payload = {
+      domain: domain.id,
+      difficulty: difficulty.toLowerCase(),
+      duration_minutes: durationMinutes
+    };
+
+    console.log("🚀 Sending to Backend:", payload);
+
+    try {
+      const response = await fetch('http://127.0.0.1:8000/api/start-interview/', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(payload),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || 'Failed to start interview');
+      }
+
+      console.log("✅ Backend Response:", data);
+      
+      if (data.first_question) {
+        console.log("💬 First Question Received:", data.first_question);
+      }
+
+      // Handle successful session start (e.g., redirect or update UI)
+      // For now, we just log the success
+    } catch (error) {
+      console.error("❌ Interview Start Error:", error.message);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  return (
+    <motion.div 
+      layout
+      transition={{ type: "spring", stiffness: 300, damping: 30 }}
+      onClick={() => !isExpanded && !isLoading && onToggle()}
+      className={`bg-[#171717] border rounded-[24px] p-8 transition-all duration-700 relative overflow-hidden flex flex-col ${
+        isExpanded 
+          ? 'border-white/20 ring-1 ring-white/10 shadow-[0_30px_60px_rgba(0,0,0,0.8)] cursor-default scale-[1.02] z-20' 
+          : isDimmed 
+            ? 'border-white/5 opacity-30 grayscale blur-[1px] scale-[0.98] cursor-pointer'
+            : 'border-white/10 cursor-pointer hover:border-white/20 hover:scale-[1.01]'
+      }`}
+    >
+      <div className="relative z-10 flex flex-col h-full space-y-8">
+        {/* Card Header Section */}
+        <div className="flex items-start justify-between">
+          <div className="space-y-2 flex-1">
+            <h3 className={`text-2xl font-bold tracking-tight transition-colors duration-500 ${isExpanded ? 'text-white' : 'text-white/60'}`}>
+              {domain.title}
+            </h3>
+            {!isExpanded && (
+              <p className="text-white/30 text-sm font-medium line-clamp-2 max-w-[240px]">
+                {domain.sub}
+              </p>
+            )}
+          </div>
+          {isExpanded && !isLoading && (
+            <button 
+              onClick={(e) => { e.stopPropagation(); onToggle(); }}
+              className="p-2 hover:bg-white/5 rounded-full transition-all text-white/40 hover:text-white"
+            >
+              <ArrowRight className="w-5 h-5 rotate-180" />
+            </button>
+          )}
+        </div>
+
+        <AnimatePresence mode="wait">
+          {!isExpanded ? (
+            <motion.div 
+              key="visual"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 0.4 }}
+              exit={{ opacity: 0 }}
+              className="py-4"
+            >
+              <domain.visual />
+            </motion.div>
+          ) : (
+            <motion.div 
+              key="config"
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 10 }}
+              className="space-y-8 py-2"
+            >
+              {/* Difficulty Selection */}
+              <div className="space-y-4">
+                <label className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/20 ml-1">Complexity</label>
+                <div className="flex flex-wrap gap-2">
+                  {difficulties.map((d) => (
+                    <button
+                      key={d}
+                      disabled={isLoading}
+                      onClick={() => setDifficulty(d)}
+                      className={`px-5 py-2.5 text-[11px] font-bold rounded-full transition-all duration-300 border ${
+                        difficulty === d 
+                          ? 'bg-white text-black border-white shadow-[0_0_15px_rgba(255,255,255,0.2)]' 
+                          : 'bg-transparent text-white/30 border-white/10 hover:border-white/20 hover:text-white/60'
+                      } ${isLoading ? 'opacity-50 cursor-not-allowed' : ''}`}
+                    >
+                      {d}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Duration Selection */}
+              <div className="space-y-4">
+                <label className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/20 ml-1">Timeline</label>
+                <div className="flex flex-wrap gap-2">
+                  {durations.map((t) => (
+                    <button
+                      key={t}
+                      disabled={isLoading}
+                      onClick={() => setDuration(t)}
+                      className={`px-5 py-2.5 text-[11px] font-bold rounded-full transition-all duration-300 border ${
+                        duration === t 
+                          ? 'bg-white text-black border-white shadow-[0_0_15px_rgba(255,255,255,0.2)]' 
+                          : 'bg-transparent text-white/30 border-white/10 hover:border-white/20 hover:text-white/60'
+                      } ${isLoading ? 'opacity-50 cursor-not-allowed' : ''}`}
+                    >
+                      {t}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <motion.button 
+                disabled={isLoading}
+                onClick={handleStartInterview}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                className={`relative w-full py-5 bg-white text-black font-extrabold rounded-[16px] overflow-hidden group/launch shadow-[0_20px_40px_rgba(255,255,255,0.05)] transition-all active:scale-[0.98] ${
+                  isLoading ? 'opacity-80 cursor-not-allowed' : ''
+                }`}
+              >
+                <div className="relative z-10 flex items-center justify-center gap-2 text-sm tracking-tight uppercase">
+                  {isLoading ? 'Initializing Neural Engine...' : 'Start Interview Session'}
+                  {!isLoading && <ArrowRight className="w-4 h-4" />}
+                </div>
+                {/* Subtle Shimmer */}
+                <motion.div 
+                  animate={{ x: ['-100%', '200%'] }}
+                  transition={{ duration: isLoading ? 1 : 2.5, repeat: Infinity, ease: "linear" }}
+                  className={`absolute inset-0 bg-gradient-to-r from-transparent via-black/${isLoading ? '0.1' : '0.03'} to-transparent -skew-x-12`}
+                />
+              </motion.button>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+
+      {/* Radial Background Effect */}
+      <div className={`absolute top-0 right-0 w-48 h-48 bg-white/[0.03] blur-3xl rounded-full transition-opacity duration-1000 ${isExpanded ? 'opacity-100' : 'opacity-0'}`} />
+    </motion.div>
+  );
+};
+
 // --- DOMAIN SELECTION DASHBOARD ---
 const DomainSelection = ({ onBack }) => {
+  const [expandedId, setExpandedId] = useState(null);
+
   const domains = [
     { 
       id: 'django',
@@ -510,11 +693,14 @@ const DomainSelection = ({ onBack }) => {
   ];
 
   return (
-    <div className="min-h-screen bg-[#0D0D0D] text-white font-sans selection:bg-white selection:text-black antialiased flex flex-col p-8 md:p-12">
+    <div className="min-h-screen bg-[#0D0D0D] text-white font-sans selection:bg-white selection:text-black antialiased flex flex-col p-8 md:p-12 relative overflow-hidden">
+      {/* Background Decor */}
+      <div className="absolute top-0 left-1/4 w-[500px] h-[500px] bg-white/[0.02] blur-[120px] rounded-full -translate-y-1/2 -z-10" />
+
       {/* Header Bar */}
-      <header className="max-w-7xl mx-auto w-full flex justify-between items-center mb-20">
+      <header className="max-w-7xl mx-auto w-full flex justify-between items-center mb-24 relative z-10">
         <div className="flex items-center gap-4">
-          <div className="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse" />
+          <div className="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse shadow-[0_0_8px_green]" />
           <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-white/40">Neural Sync Active / v2.0 Beta</span>
         </div>
         <button 
@@ -526,53 +712,35 @@ const DomainSelection = ({ onBack }) => {
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 flex flex-col items-center justify-center max-w-7xl mx-auto w-full">
-        <div className="text-center mb-16">
+      <main className="flex-1 flex flex-col items-center justify-center max-w-7xl mx-auto w-full relative z-10">
+        <div className="text-center mb-20">
           <motion.h1 
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             className="text-6xl md:text-7xl font-bold tracking-tight mb-6"
           >
-            Choose your <span className="text-[#A0A0A0]">Domain.</span>
+            Choose your <span className="text-white/40">Domain.</span>
           </motion.h1>
-          <p className="text-[#A0A0A0] text-lg font-medium max-w-2xl mx-auto">
-            Select your technical stack to begin the neural evaluation session.
+          <p className="text-white/30 text-lg font-medium max-w-2xl mx-auto">
+            Select a vertical to configure your neural evaluation session.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 w-full mb-20">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 w-full max-w-6xl">
           {domains.map((domain) => (
-            <motion.div 
-              key={domain.id}
-              whileHover={{ y: -8 }}
-              className="bg-[#171717] border border-white/5 rounded-[24px] p-8 transition-all duration-500 group cursor-pointer hover:border-white/20 hover:shadow-[0_20px_50px_rgba(0,0,0,0.5)] relative overflow-hidden"
-            >
-              {/* Subtle Outer Glow on Hover */}
-              <div className="absolute inset-0 opacity-0 group-hover:opacity-10 transition-opacity duration-500 bg-[radial-gradient(circle_at_50%_50%,white,transparent_70%)]" />
-
-              <div className="relative z-10 space-y-8">
-                <div className="opacity-40 group-hover:opacity-100 transition-opacity duration-500">
-                  <domain.visual />
-                </div>
-
-                <div className="space-y-4">
-                  <h3 className="text-2xl font-bold tracking-tight">{domain.title}</h3>
-                  <p className="text-[#A0A0A0] text-[15px] font-medium leading-relaxed">
-                    {domain.sub}
-                  </p>
-                </div>
-
-                <button className="w-full py-4 bg-white text-black font-bold rounded-full flex items-center justify-center gap-2 transition-all group-hover:scale-[1.02] active:scale-[0.98]">
-                  Start Interview <ArrowRight className="w-4 h-4" />
-                </button>
-              </div>
-            </motion.div>
+            <DomainCard 
+              key={domain.id} 
+              domain={domain} 
+              isExpanded={expandedId === domain.id}
+              isDimmed={expandedId !== null && expandedId !== domain.id}
+              onToggle={() => setExpandedId(expandedId === domain.id ? null : domain.id)}
+            />
           ))}
         </div>
       </main>
 
-      <footer className="max-w-7xl mx-auto w-full text-center py-12">
-        <p className="text-[10px] font-bold text-white/20 uppercase tracking-[0.3em]">
+      <footer className="max-w-7xl mx-auto w-full text-center py-16 relative z-10">
+        <p className="text-[10px] font-bold text-white/10 uppercase tracking-[0.5em]">
           NextStep AI &bull; Brototype Neural Framework
         </p>
       </footer>
