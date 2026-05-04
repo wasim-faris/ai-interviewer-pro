@@ -420,6 +420,166 @@ const HomeView = ({ onStart }) => {
   );
 };
 
+// --- REFINED TECHNICAL LOOPS ---
+const TerminalLoop = () => (
+  <div className="w-full h-40 bg-[#0A0A0A] rounded-xl border border-white/5 overflow-hidden relative group font-mono text-[11px]">
+    <div className="flex items-center gap-1.5 px-3 py-2 bg-white/5 border-b border-white/5">
+      <div className="w-2 h-2 rounded-full bg-white/10" />
+      <div className="w-2 h-2 rounded-full bg-white/10" />
+      <div className="w-2 h-2 rounded-full bg-white/10" />
+      <span className="text-[9px] text-white/20 ml-2 uppercase tracking-widest">bash — nextstep-cli</span>
+    </div>
+    <motion.div 
+      animate={{ y: [0, -180] }}
+      transition={{ duration: 12, repeat: Infinity, ease: "linear" }}
+      className="p-4 text-white/40 leading-relaxed"
+    >
+      <div className="flex gap-3 text-green-500/60">
+        <span>$</span>
+        <span>pip install nextstep-ai</span>
+      </div>
+      <div className="text-white/10">Collecting nextstep-ai...</div>
+      <div className="text-white/10">Installing dependencies...</div>
+      <div className="mt-2 text-blue-400/50"># Initializing Django ORM layer...</div>
+      <div className="text-white/10">Checking model scalability...</div>
+      <div className="text-white/10">Analyzing QuerySet performance...</div>
+      <div className="mt-2 text-green-500/60">$ python manage.py test</div>
+    </motion.div>
+    <div className="absolute inset-0 pointer-events-none bg-gradient-to-b from-transparent via-transparent to-[#0A0A0A]" />
+  </div>
+);
+
+const ComponentLoop = () => (
+  <div className="w-full h-40 bg-[#0A0A0A] rounded-xl border border-white/5 overflow-hidden relative flex items-center justify-center">
+    <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.02)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.02)_1px,transparent_1px)] bg-[size:20px_20px]" />
+    <motion.div 
+      animate={{ rotate: 360, rotateY: 360 }}
+      transition={{ duration: 15, repeat: Infinity, ease: "linear" }}
+      className="w-20 h-20 border border-white/10 rounded-lg relative"
+    >
+      <div className="absolute inset-0 border border-white/5 rounded-full scale-125" />
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-1.5 h-1.5 bg-white/20 rounded-full" />
+    </motion.div>
+  </div>
+);
+
+const QueryLoop = () => (
+  <div className="w-full h-40 bg-[#0A0A0A] rounded-xl border border-white/5 overflow-hidden relative flex items-center justify-center font-mono">
+    <div className="space-y-3 w-full px-6">
+      <motion.div 
+        animate={{ width: ['20%', '60%', '20%'] }}
+        transition={{ duration: 3, repeat: Infinity }}
+        className="h-1 bg-white/10 rounded-full"
+      />
+      <motion.div 
+        animate={{ width: ['40%', '80%', '40%'] }}
+        transition={{ duration: 3, repeat: Infinity, delay: 0.5 }}
+        className="h-1 bg-white/10 rounded-full"
+      />
+      <motion.div 
+        animate={{ width: ['10%', '50%', '10%'] }}
+        transition={{ duration: 3, repeat: Infinity, delay: 1 }}
+        className="h-1 bg-white/10 rounded-full"
+      />
+    </div>
+    <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(255,255,255,0.02),transparent)]" />
+  </div>
+);
+
+// --- DOMAIN SELECTION DASHBOARD ---
+const DomainSelection = ({ onBack }) => {
+  const domains = [
+    { 
+      id: 'django',
+      title: 'Django Backend', 
+      sub: 'Evaluate your mastery of MVT architecture, Django ORM optimization, and RESTful API security.',
+      visual: TerminalLoop 
+    },
+    { 
+      id: 'react', 
+      title: 'React Frontend', 
+      sub: 'Test your expertise in State Management, Hook patterns, and Virtual DOM performance.',
+      visual: ComponentLoop 
+    },
+    { 
+      id: 'sql', 
+      title: 'Database (SQL)', 
+      sub: 'Showcase your skills in Advanced SQL joins, window functions, and query indexing.',
+      visual: QueryLoop 
+    }
+  ];
+
+  return (
+    <div className="min-h-screen bg-[#0D0D0D] text-white font-sans selection:bg-white selection:text-black antialiased flex flex-col p-8 md:p-12">
+      {/* Header Bar */}
+      <header className="max-w-7xl mx-auto w-full flex justify-between items-center mb-20">
+        <div className="flex items-center gap-4">
+          <div className="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse" />
+          <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-white/40">Neural Sync Active / v2.0 Beta</span>
+        </div>
+        <button 
+          onClick={onBack}
+          className="text-[11px] font-bold uppercase tracking-widest text-white/40 hover:text-white transition-all flex items-center gap-2"
+        >
+          <ArrowRight className="w-3 h-3 rotate-180" /> Back to Home
+        </button>
+      </header>
+
+      {/* Main Content */}
+      <main className="flex-1 flex flex-col items-center justify-center max-w-7xl mx-auto w-full">
+        <div className="text-center mb-16">
+          <motion.h1 
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="text-6xl md:text-7xl font-bold tracking-tight mb-6"
+          >
+            Choose your <span className="text-[#A0A0A0]">Domain.</span>
+          </motion.h1>
+          <p className="text-[#A0A0A0] text-lg font-medium max-w-2xl mx-auto">
+            Select your technical stack to begin the neural evaluation session.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 w-full mb-20">
+          {domains.map((domain) => (
+            <motion.div 
+              key={domain.id}
+              whileHover={{ y: -8 }}
+              className="bg-[#171717] border border-white/5 rounded-[24px] p-8 transition-all duration-500 group cursor-pointer hover:border-white/20 hover:shadow-[0_20px_50px_rgba(0,0,0,0.5)] relative overflow-hidden"
+            >
+              {/* Subtle Outer Glow on Hover */}
+              <div className="absolute inset-0 opacity-0 group-hover:opacity-10 transition-opacity duration-500 bg-[radial-gradient(circle_at_50%_50%,white,transparent_70%)]" />
+
+              <div className="relative z-10 space-y-8">
+                <div className="opacity-40 group-hover:opacity-100 transition-opacity duration-500">
+                  <domain.visual />
+                </div>
+
+                <div className="space-y-4">
+                  <h3 className="text-2xl font-bold tracking-tight">{domain.title}</h3>
+                  <p className="text-[#A0A0A0] text-[15px] font-medium leading-relaxed">
+                    {domain.sub}
+                  </p>
+                </div>
+
+                <button className="w-full py-4 bg-white text-black font-bold rounded-full flex items-center justify-center gap-2 transition-all group-hover:scale-[1.02] active:scale-[0.98]">
+                  Start Interview <ArrowRight className="w-4 h-4" />
+                </button>
+              </div>
+            </motion.div>
+          ))}
+        </div>
+      </main>
+
+      <footer className="max-w-7xl mx-auto w-full text-center py-12">
+        <p className="text-[10px] font-bold text-white/20 uppercase tracking-[0.3em]">
+          NextStep AI &bull; Brototype Neural Framework
+        </p>
+      </footer>
+    </div>
+  );
+};
+
 // --- MAIN APP COMPONENT ---
 const App = () => {
   const [view, setView] = useState('home');
@@ -432,19 +592,19 @@ const App = () => {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.4 }}
+          transition={{ duration: 0.3 }}
         >
-          <HomeView onStart={() => setView('auth')} />
+          <HomeView onStart={() => setView('hub')} />
         </motion.div>
       ) : (
         <motion.div
-          key="auth"
+          key="hub"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.4 }}
+          transition={{ duration: 0.3 }}
         >
-          <AuthView onBackToHome={() => setView('home')} />
+          <DomainSelection onBack={() => setView('home')} />
         </motion.div>
       )}
     </AnimatePresence>
